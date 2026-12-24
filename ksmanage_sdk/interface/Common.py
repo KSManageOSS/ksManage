@@ -8347,7 +8347,7 @@ class Common(Base):
                 return result
             list_info = RestFunc.getCPLDListByRest(client)
             if list_info['code'] == 0 and list_info['data'] is not None:
-                data = list_info['Data']
+                data = list_info['data']
                 cpldList = []
                 for cpld in data:
                     if 'id' in cpld and 'name' in cpld:
@@ -15183,18 +15183,16 @@ def addUser1(client, args):
         elif space_flag:
             # add
             args.sol = None
-            if args.priv is None:
-                args.kvm = 0
-                args.vmm = 0
-            if "kvm" in args.priv:
+            priv = args.priv if args.priv is not None else []
+            if "kvm" in priv:
                 args.kvm = 1
             else:
                 args.kvm = 0
-            if "vmm" in args.priv:
+            if "vmm" in priv:
                 args.vmm = 1
             else:
                 args.vmm = 0
-            if "none" in args.priv:
+            if "none" in priv:
                 args.vmm = 0
                 args.kvm = 0
             if args.access is None:
@@ -15293,17 +15291,19 @@ def setUser1(client, args):
             if args.priv is None:
                 args.kvm = user_old['kvm']
                 args.vmm = user_old['vmedia']
-            if "kvm" in args.priv:
-                args.kvm = 1
             else:
-                args.kvm = 0
-            if "vmm" in args.priv:
-                args.vmm = 1
-            else:
-                args.vmm = 0
-            if "none" in args.priv:
-                args.vmm = 0
-                args.kvm = 0
+                priv = args.priv
+                if "kvm" in priv:
+                    args.kvm = 1
+                else:
+                    args.kvm = 0
+                if "vmm" in priv:
+                    args.vmm = 1
+                else:
+                    args.vmm = 0
+                if "none" in priv:
+                    args.vmm = 0
+                    args.kvm = 0
             if args.access is None:
                 args.access = user_old['access']
             elif args.access == 'enable':
@@ -15755,7 +15755,7 @@ def setIPv4(client, args):
                             ipinfo.Message(["Invalid IPv4 subnet mask."])
                             return ipinfo
                     if args.ipv4_gateway is not None:
-                        if RegularCheckUtil.checkIP(args.ipv4_subnet):
+                        if RegularCheckUtil.checkIP(args.ipv4_gateway):
                             ipv4_gateway = args.ipv4_gateway
                         else:
                             ipinfo.State("Failure")

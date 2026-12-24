@@ -3018,11 +3018,7 @@ class CommonX2(CommonX1):
         while True:
             time.sleep(20)
             reset_try_count = reset_try_count + 1
-            # 10分钟未启动 尝试使用 admin 登陆
-            if reset_try_count == 30:
-                client.username = "admin"
-                client.passcode = "admin"
-            # 使用默认用户admin尝试登陆
+            # 使用调用方提供的凭据持续尝试，直到 BMC web 服务恢复
             if reset_try_count > 32:
                 result.State('Failure')
                 result.Message(["Cannot login BMC. Get fw version failed."])
@@ -3569,11 +3565,7 @@ class CommonX2(CommonX1):
                 while True:
                     time.sleep(20)
                     reset_try_count = reset_try_count + 1
-                    # 10分钟未启动 尝试使用 admin 登陆
-                    if reset_try_count == 30:
-                        client.username = "admin"
-                        client.passcode = "admin"
-                    # 使用默认用户admin尝试登陆
+                    # 使用调用方提供的凭据持续尝试，直到 BMC web 服务恢复
                     if reset_try_count > 32:
                         result.State('Failure')
                         result.Message(["Cannot login BMC. Set power on failed, please check server manually"])
