@@ -48,7 +48,7 @@ class configUtil():
                 model_keysV = copy.deepcopy(list(model_info.keys()))
                 if model_info.get("platform") == "X2":
                     if ipmi_mode == "X2_redfish":
-                        model_info = interfacedict.get("OpenBmcE2")
+                        model_info = interfacedict.get("OpenBmcX2")
                         model_keysV = copy.deepcopy(list(model_info.keys()))
                 platform = model_info["platform"]
                 model_keysV.remove("platform")
@@ -62,7 +62,7 @@ class configUtil():
                     model_keys.sort()
 
                     if float(bmcVersion) < float(model_keys[0]):
-                        return model_info.get("common")
+                        return model_info.get("common"), platform
                     if len(model_keys) > 1:
                         for i in range(len(model_keys) - 1):
                             if float(bmcVersion) >= float(model_keys[i]) and float(bmcVersion) < float(
@@ -88,24 +88,18 @@ class configUtil():
                 return interfacedict.get(key).get("platform")
         return hosttype
 
-    def getModelSupport(self, model="KR"):
+    def getModelSupport(self, model):
         # try:
         yaml1 = open(modelRoute)
         content = yaml.load(yaml1, Loader=yaml.BaseLoader)
         yaml1.close()
         ks_list = []
-        nf_list = []
         for key in content.keys():
             values = content.get(key)
             for value in values:
-                if "KR" in value and model=="KR":
-                    ks_list.append(value)
-                elif "KR" not in value and model=="NF":
-                    nf_list.append(value)
-        if model=="KR":
-            return list(ks_list)
-        else:
-            return list(nf_list)
+                ks_list.append(value)
+        return list(ks_list)
+
 
     # xmlfilepath 文件路径
     def getSetOption(self, xmlfilepath):

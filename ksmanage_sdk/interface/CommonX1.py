@@ -2672,11 +2672,7 @@ class CommonX1(Base):
                     rtime1 = time.time()
                     reboottime = rtime1 - rtime
                     time.sleep(20)
-                    # 10分钟未启动 尝试使用 admin 登陆
-                    if reboottime > 510:
-                        client.username = "admin"
-                        client.passcode = "admin"
-                    # 使用默认用户admin尝试登陆
+                    # 使用调用方提供的凭据持续尝试，直到 BMC web 服务恢复
                     if reboottime > 560:
                         result.State('Failure')
                         result.Message(["Cannot login BMC."])
@@ -7663,7 +7659,7 @@ class CommonX1(Base):
                             RestFunc.logout(client)
                             return ipinfo
                     if args.ipv4_gateway is not None:
-                        if RegularCheckUtil.checkIP(args.ipv4_subnet):
+                        if RegularCheckUtil.checkIP(args.ipv4_gateway):
                             ipv4_gateway = args.ipv4_gateway
                         else:
                             ipinfo.State("Failure")

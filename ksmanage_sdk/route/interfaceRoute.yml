@@ -23,6 +23,6 @@ KR3190X3:
 KR3190E3:
   platform: X3
   common: KR3190E3
-OpenBmcE2:
+OpenBmcX2:
   platform: X2
-  common: OpenBmcE2
+  common: OpenBmcX2

@@ -39,66 +39,67 @@ ERR_dict = {
 
 
 def main(params):
+    client = None
 
     def logout(signum, frame):
-        if hasattr(client, "header"):
+        if client is not None and hasattr(client, "header"):
             RestFunc.logout(client)
 
-    signal.signal(signal.SIGINT, logout)
-    signal.signal(signal.SIGTERM, logout)
-    signal.signal(signal.SIGABRT, logout)
-    signal.signal(signal.SIGHUP, logout)
-    signal.signal(signal.SIGQUIT, logout)
+    try:
+        signal.signal(signal.SIGINT, logout)
+        signal.signal(signal.SIGTERM, logout)
+        signal.signal(signal.SIGABRT, logout)
+        signal.signal(signal.SIGHUP, logout)
+        signal.signal(signal.SIGQUIT, logout)
+    except ValueError:
+        # signal.signal() is only allowed in the main thread
+        pass
     res = {}
     if not KSMANAGE_EXIST:
         res['State'] = "Failure"
         res['Message'] = ["Please install the requests library"]
         return res
-    param = parameterConversion.getParam(params)
-    args = dict_to_object(param)
-    args.port = None
-    configutil = configUtil.configUtil()
-    if args.subcommand is not None:
-        if args.subcommand == 'support_model':
-            res['State'] = "Success"
-            res['Message'] = configutil.getModelSupport("KR")
-            return res
-        elif args.subcommand == 'support_model_nf':
-            res['State'] = "Success"
-            res['Message'] = configutil.getModelSupport("NF")
-            return res
-    hostTypeClient = HostTypeJudge.HostTypeClient()
-    result = hostTypeClient.getProductNameByIPMI(args)
-    if result['State'] != "Success":
-        res['State'] = result['State']
-        res['Message'] = result['Message']
-        return res
-    else:
-        data = result['Message']
-        impl = data['impl']
-        platform = data['platform']
-    module_impl = 'ksmanage_sdk.interface.' + impl
-    obj = import_module(module_impl)
-    targetclass = getattr(obj, impl)
-    obj = targetclass()
-    if args.subcommand is None:
-        res['State'] = "Failure"
-        res['Message'] = ["please input a subcommand"]
-        return res
-    targetMed = getattr(obj, args.subcommand)
-    client = RequestClient.RequestClient()
-    client.setself(
-        args.host,
-        args.username,
-        args.passcode,
-        platform,
-        args.port,
-        'lanplus')
     try:
+        param = parameterConversion.getParam(params)
+        args = dict_to_object(param)
+        args.port = None
+        configutil = configUtil.configUtil()
+        if args.subcommand is not None:
+            if args.subcommand == 'support_model':
+                res['State'] = "Success"
+                res['Message'] = configutil.getModelSupport("KR")
+                return res
+        hostTypeClient = HostTypeJudge.HostTypeClient()
+        result = hostTypeClient.getProductNameByIPMI(args)
+        if result['State'] != "Success":
+            res['State'] = result['State']
+            res['Message'] = result['Message']
+            return res
+        else:
+            data = result['Message']
+            impl = data['impl']
+            platform = data['platform']
+        module_impl = 'ksmanage_sdk.interface.' + impl
+        obj = import_module(module_impl)
+        targetclass = getattr(obj, impl)
+        obj = targetclass()
+        if args.subcommand is None:
+            res['State'] = "Failure"
+            res['Message'] = ["please input a subcommand"]
+            return res
+        targetMed = getattr(obj, args.subcommand)
+        client = RequestClient.RequestClient()
+        client.setself(
+            args.host,
+            args.username,
+            args.passcode,
+            platform,
+            args.port,
+            'lanplus')
         resultJson = targetMed(client, args)
     except Exception as e:
         res['State'] = "Failure"
-        res['Message'] = ["Error occurs, request failed..."]
+        res['Message'] = ["Error occurs, request failed: {0}".format(e)]
         return res
     sortedRes = collections.OrderedDict()
     sortedRes["State"] = resultJson.State

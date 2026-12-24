@@ -27,7 +27,7 @@ with io.open('README.md') as readme:
         version=version(),
         description='kaytus server manager api',
         long_description=readme.read(),
-        license='Expat License',
+        license='GPL-3.0-or-later',
         author='ksmanage',
         author_email='ksmanage.oss@kaytus.com',
         url='https://github.com/KSManageOSS/ksManage',
